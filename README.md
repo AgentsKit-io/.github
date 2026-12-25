@@ -164,11 +164,12 @@ Repositories opt in by adding a `renovate.json` file:
 }
 ```
 
-The preset schedules updates weekly, groups npm development patch/minor
-updates and GitHub Actions, and groups production runtime patch/minor updates
-for human review. It enables platform automerge only for development
-patch/minor and GitHub Actions digest/patch/minor updates, so GitHub's required
-checks must pass first. Major updates stay separate and never automerge.
+The preset schedules updates weekly and opens one grouped pull request per
+repository for every patch, minor and digest update (npm, GitHub Actions,
+Docker and other managers). Nothing automerges, because that group mixes
+production and development dependencies. Major updates never open a pull
+request by themselves: they wait for approval on the dependency dashboard.
+Security fixes ignore the weekly schedule and are not grouped.
 GitHub Actions are pinned to commit digests with release comments. A three-day
 minimum release age applies to npm updates. npm workspaces and pnpm workspaces
 remain discovered from their package manifests and lockfiles; no manager or

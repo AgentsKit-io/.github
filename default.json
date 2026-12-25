@@ -3,30 +3,26 @@
   "extends": ["config:recommended"],
   "schedule": ["on monday"],
   "timezone": "America/Sao_Paulo",
-  "dependencyDashboard": true,
+  "dependencyDashboard": {
+    "enabled": true
+  },
+  "dependencyDashboardApproval": false,
   "separateMajorMinor": true,
   "pinDigests": true,
+  "automerge": false,
+  "vulnerabilityAlerts": {
+    "schedule": ["at any time"],
+    "automerge": false
+  },
   "packageRules": [
     {
-      "description": "Group npm development dependency patch and minor updates; automerge after platform checks pass",
-      "matchManagers": ["npm"],
-      "matchDepTypes": ["devDependencies"],
-      "matchUpdateTypes": ["patch", "minor"],
-      "groupName": "Development dependencies (patch and minor)",
-      "automerge": true,
-      "platformAutomerge": true
+      "description": "One weekly group for every patch, minor and digest update (npm, GitHub Actions, Docker, others)",
+      "matchUpdateTypes": ["patch", "minor", "digest"],
+      "groupName": "weekly dependency updates (patch, minor, digest)",
+      "automerge": false
     },
     {
-      "description": "Group production runtime patch and minor updates for human review",
-      "matchManagers": ["npm"],
-      "matchDepTypes": ["dependencies"],
-      "matchUpdateTypes": ["patch", "minor"],
-      "groupName": "Production dependencies (patch and minor)",
-      "automerge": false,
-      "minimumReleaseAge": "3 days"
-    },
-    {
-      "description": "Wait a few days after npm releases before proposing development dependency updates",
+      "description": "Wait a few days after npm releases before proposing updates",
       "matchManagers": ["npm"],
       "minimumReleaseAge": "3 days"
     },
@@ -37,16 +33,17 @@
       "rangeStrategy": "widen"
     },
     {
-      "description": "Group safe GitHub Actions updates and let GitHub merge after required checks pass",
-      "matchManagers": ["github-actions"],
-      "matchUpdateTypes": ["digest", "patch", "minor"],
-      "groupName": "GitHub Actions",
-      "automerge": true,
-      "platformAutomerge": true
+      "description": "Major updates never open a pull request by themselves: they wait for approval on the dependency dashboard",
+      "matchUpdateTypes": ["major"],
+      "dependencyDashboardApproval": true,
+      "automerge": false
     },
     {
-      "description": "Keep major updates separate and require human review",
-      "matchUpdateTypes": ["major"],
+      "description": "Security fixes ignore the weekly schedule and are not grouped with the weekly update",
+      "matchPackageNames": ["*"],
+      "isVulnerabilityAlert": true,
+      "schedule": ["at any time"],
+      "groupName": null,
       "automerge": false
     }
   ]
